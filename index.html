@@ -81,6 +81,8 @@
     -webkit-font-smoothing: antialiased;
   }
   * { box-sizing: border-box; -webkit-touch-callout: none; }
+  /* QUAN TRỌNG: nhiều lớp dùng display:flex sẽ đè lên thuộc tính hidden */
+  [hidden] { display: none !important; }
   /* iOS: input >=16px để Safari không tự phóng to khi gõ */
   input, textarea, select, button { font-size: 16px; }
   button, .pick-item, .compact-row, .tab { touch-action: manipulation; }
@@ -209,6 +211,69 @@
   .shared-tag { display: inline-flex; align-items: center; gap: 3px; background: var(--accent);
     color: #fff; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 7px;
     white-space: nowrap; }
+  /* ── Đăng nhập ── */
+  #loginView { min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 24px 16px calc(24px + env(safe-area-inset-bottom,0px)); }
+  #loginView[hidden], #appWrap[hidden] { display: none !important; }
+  .login-box { width: 100%; max-width: 400px; }
+  .login-logo { font-size: 54px; text-align: center; }
+  .login-box h1 { font-family: var(--font-display); font-size: 24px; text-align: center; margin: 6px 0 2px; }
+  .login-sub { text-align: center; color: var(--fg-secondary); font-size: 15px; margin: 0 0 22px; }
+  .login-box .form-input { width: 100%; margin-bottom: 14px; }
+  .login-adv { margin: 4px 0 16px; }
+  .login-adv summary { font-size: 14px; color: var(--fg-secondary); cursor: pointer; padding: 8px 0; }
+  .login-err { background: var(--danger); color: #fff; padding: 12px 14px; border-radius: 12px;
+    font-size: 15px; margin-bottom: 14px; line-height: 1.45; }
+
+  /* ── Người dùng & hạn mức ── */
+  .user-chip { display: flex; align-items: center; gap: 6px; font-size: 13px;
+    color: var(--fg-secondary); margin-top: 5px; }
+  .role-tag { background: var(--accent); color: #fff; font-size: 10px; font-weight: 700;
+    padding: 2px 7px; border-radius: 6px; letter-spacing: .04em; }
+  .off-tag { background: var(--danger); color: #fff; font-size: 10px; font-weight: 700;
+    padding: 2px 7px; border-radius: 6px; }
+  .sync-bar { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 14px; font-size: 14px; margin-bottom: 12px; text-align: center; }
+  .sync-bar button { margin-left: 8px; padding: 6px 14px; border-radius: 14px;
+    border: 1px solid var(--border); background: var(--surface); font-size: 14px; cursor: pointer; }
+  .quota-bar { background: var(--accent-light); border: 1px solid var(--accent);
+    border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .quota-bar.het { background: var(--warning-light); border-color: var(--warning); }
+  .qb-top { display: flex; justify-content: space-between; align-items: center;
+    font-size: 15px; margin-bottom: 8px; }
+  .qb-track { height: 8px; background: rgba(0,0,0,.1); border-radius: 5px; overflow: hidden; }
+  .qb-fill { height: 100%; background: var(--accent); border-radius: 5px; transition: width .3s; }
+  .qb-fill.het { background: var(--danger); }
+  .qb-note { font-size: 13px; color: var(--fg-secondary); margin-top: 8px; line-height: 1.45; }
+
+  /* ── Bảng admin ── */
+  .au-item { background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px; margin-bottom: 12px; }
+  .au-item.off { opacity: .6; }
+  .au-sub { font-size: 13px; color: var(--fg-secondary); margin-top: 4px; line-height: 1.45; }
+  .au-quota { display: flex; align-items: center; gap: 10px; margin: 12px 0 10px; }
+  .au-quota .qb-track { flex: 1; }
+  .au-quota span { font-size: 13px; color: var(--fg-secondary); white-space: nowrap; }
+  .au-set { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .au-set label { font-size: 14px; }
+  .au-set input { width: 86px; padding: 10px; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--surface-alt); color: var(--fg); font-family: var(--font-body);
+    font-size: 16px; font-weight: 700; text-align: center; }
+  .au-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .au-acts button { flex: 1; min-width: 120px; min-height: 44px; padding: 11px;
+    border-radius: 11px; border: 1px solid var(--border); background: var(--surface-alt);
+    color: var(--fg); font-family: var(--font-body); font-size: 14px; font-weight: 600; cursor: pointer; }
+  .au-acts button.ok { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .pend-imgs { display: flex; gap: 6px; margin: 10px 0; align-items: center; }
+  .pend-imgs img { width: 68px; height: 68px; object-fit: cover; border-radius: 10px; }
+  .pend-more { font-size: 13px; color: var(--fg-secondary); }
+  .pend-text { background: var(--surface-alt); border-radius: 10px; padding: 12px;
+    font-size: 14px; line-height: 1.55; white-space: pre-wrap; max-height: 150px;
+    overflow-y: auto; margin-bottom: 12px; }
+  .log-row { display: flex; justify-content: space-between; align-items: center;
+    padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .log-row span { color: var(--fg-secondary); font-size: 13px; }
+
   /* ── Thanh lọc nhóm ── */
   .group-bar { display: flex; gap: 8px; overflow-x: auto; padding: 0 0 12px;
     margin: 0 -14px 4px; padding-left: 14px; padding-right: 14px;
@@ -247,6 +312,11 @@
   .post-card.starred .compact-row { background: linear-gradient(90deg, #FFF9E8 0%, transparent 60%); }
   .star-tag { display: inline-flex; align-items: center; background: #FFF4D6; color: #9A6A00;
     font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 7px; white-space: nowrap; }
+  .pend-tag { display:inline-flex; align-items:center; background:#FFF0D6; color:#9A5B00;
+    font-size:11px; font-weight:700; padding:3px 8px; border-radius:7px; white-space:nowrap; }
+  .rej-tag { display:inline-flex; align-items:center; background:#FFE3E3; color:#A32424;
+    font-size:11px; font-weight:700; padding:3px 8px; border-radius:7px; white-space:nowrap; }
+  .post-card.pend { border-color:#E8A93A; }
   .lock-tag { display: inline-flex; align-items: center; background: var(--surface-alt);
     color: var(--fg-secondary); font-size: 11px; font-weight: 700; padding: 3px 8px;
     border-radius: 7px; white-space: nowrap; }
@@ -696,13 +766,45 @@
   }
 </style>
 
+<!-- ĐĂNG NHẬP -->
+<div id="loginView" hidden>
+  <div class="login-box">
+    <div class="login-logo">📋</div>
+    <h1>Kho Lưu Trữ Content</h1>
+    <p class="login-sub">Đăng nhập để dùng kho chung</p>
+
+    <label class="form-label">Tên đăng nhập</label>
+    <input class="form-input" id="loginUser" autocomplete="username" autocapitalize="none" spellcheck="false">
+
+    <label class="form-label">Mật khẩu</label>
+    <input class="form-input" id="loginPass" type="password" autocomplete="current-password"
+      onkeydown="if(event.key==='Enter')dangNhap()">
+
+    <details class="login-adv">
+      <summary>Link máy chủ</summary>
+      <input class="form-input" id="loginApi" placeholder="https://script.google.com/macros/s/.../exec"
+        autocapitalize="none" spellcheck="false">
+      <p class="st-note">Quản trị cấp link này. Chỉ phải dán một lần.</p>
+    </details>
+
+    <div class="login-err" id="loginErr" hidden></div>
+    <button class="flow-btn" id="loginBtn" onclick="dangNhap()">Đăng nhập</button>
+  </div>
+</div>
+
+<div id="appWrap" hidden>
+
 <!-- Header -->
 <div class="header">
   <div class="header-left">
     <h1>Kho Lưu Trữ Content</h1>
     <p id="postCount">0 bài đăng</p>
+    <div class="user-chip" id="userChip" hidden></div>
   </div>
   <div class="header-right">
+    <button class="icon-btn" id="adminBtn" onclick="openAdmin()" title="Quản trị" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+    </button>
     <button class="icon-btn" onclick="openCollage()" title="Ghép ảnh ngẫu nhiên">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
     </button>
@@ -736,6 +838,37 @@
         <button class="rw-again" onclick="rewriteAgain()">🔄 Viết lại lần nữa</button>
         <button class="rw-apply" onclick="rewriteApply()">✅ Dùng bản này</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- QUẢN TRỊ -->
+<div id="adminView" class="settings-panel" hidden>
+  <button class="back-btn" onclick="toggleView('main')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+    Quay lại danh sách bài đăng
+  </button>
+  <div id="adminBody"></div>
+  <button class="st-btn" style="margin-top:20px" onclick="dangXuat()">Đăng xuất</button>
+</div>
+
+<!-- TẠO TÀI KHOẢN -->
+<div class="modal-overlay" id="newUserModal" hidden>
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Thêm tài khoản</h2>
+      <button class="modal-close" onclick="document.getElementById('newUserModal').hidden=true">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div><label class="form-label">Tên đăng nhập</label>
+        <input class="form-input" id="nuUser" autocapitalize="none" spellcheck="false" placeholder="vd: hung"></div>
+      <div><label class="form-label">Mật khẩu</label>
+        <input class="form-input" id="nuPass" placeholder="từ 4 ký tự"></div>
+      <div><label class="form-label">Tên hiển thị</label>
+        <input class="form-input" id="nuName" placeholder="vd: Nguyễn Văn Hùng"></div>
+      <div><label class="form-label">Hạn mức đăng mỗi ngày</label>
+        <input class="form-input" id="nuLimit" type="number" min="0" max="999" value="10"></div>
+      <button class="flow-btn" onclick="taoUser()">Tạo tài khoản</button>
     </div>
   </div>
 </div>
@@ -784,6 +917,9 @@
     <button class="flow-sub" id="flowSub" hidden></button>
   </div>
 </div>
+
+<div class="sync-bar" id="syncBar" hidden></div>
+<div class="quota-bar" id="quotaBar" hidden></div>
 
 <!-- Main Content View -->
 <div id="mainView">
@@ -1001,6 +1137,8 @@
   </div>
 </div>
 
+</div><!-- /appWrap -->
+
 <script>
 // ═══ State ═══
 let posts = [];
@@ -1009,8 +1147,459 @@ let editingId = null;
 let currentImages = []; // array of data URLs
 let lbImages = []; let lbIdx = 0;
 
+
+// ══════════════════════════════════════════════════════════
+//  KẾT NỐI MÁY CHỦ — đăng nhập, đồng bộ, hạn mức
+// ══════════════════════════════════════════════════════════
+// Link máy chủ Apps Script — gắn sẵn để nhân viên không phải dán
+var API_MAC_DINH = 'https://script.google.com/macros/s/AKfycbxupXqvQ7Sj0MFeLYOtIu2XQ-WDh_2_rKwPe2PBu8JtxFeFuLAiHcKfZgxkaMakU_tN/exec';
+var API_URL = localStorage.getItem('cv-api') || API_MAC_DINH;
+
+var AUTH = { token: localStorage.getItem('cv-token') || '', me: null, quota: null };
+var ONLINE = false;        // đã nối được máy chủ chưa
+var SOLO = !API_URL;       // chưa cấu hình máy chủ → chạy một mình như cũ
+
+function laAdmin() { return AUTH.me && AUTH.me.role === 'admin'; }
+
+// Gọi API. Dùng text/plain để không bị CORS chặn (Apps Script không nhận preflight)
+async function api(action, data, opt) {
+  if (!API_URL) throw new Error('Chưa cấu hình máy chủ');
+  const body = Object.assign({ action: action, token: AUTH.token }, data || {});
+  const ctl = new AbortController();
+  const to = setTimeout(() => ctl.abort(), (opt && opt.timeout) || 45000);
+  try {
+    const r = await fetch(API_URL, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(body), signal: ctl.signal, redirect: 'follow'
+    });
+    const j = await r.json();
+    if (!j.ok && j.loi === 'PHIEN_HET_HAN') { dangXuatCucBo(); throw new Error('PHIEN_HET_HAN'); }
+    if (j.quota) { AUTH.quota = j.quota; veHanMuc(); }
+    return j;
+  } finally { clearTimeout(to); }
+}
+
+// ─── Đăng nhập ───────────────────────────────────────────
+function moManHinhDangNhap(loi) {
+  document.getElementById('loginView').hidden = false;
+  document.getElementById('appWrap').hidden = true;
+  document.getElementById('loginApi').value = API_URL;
+  const e = document.getElementById('loginErr');
+  e.hidden = !loi; e.textContent = loi || '';
+}
+
+async function dangNhap() {
+  const url = document.getElementById('loginApi').value.trim();
+  const un = document.getElementById('loginUser').value.trim();
+  const pw = document.getElementById('loginPass').value;
+  const btn = document.getElementById('loginBtn');
+  const e = document.getElementById('loginErr');
+
+  if (!url) { e.hidden = false; e.textContent = 'Chưa dán link máy chủ'; return; }
+  if (!un || !pw) { e.hidden = false; e.textContent = 'Nhập tên đăng nhập và mật khẩu'; return; }
+
+  API_URL = url; localStorage.setItem('cv-api', url);
+  btn.disabled = true; btn.textContent = 'Đang kết nối...';
+  e.hidden = true;
+
+  try {
+    const r = await api('dangNhap', { username: un, password: pw });
+    if (!r.ok) { e.hidden = false; e.textContent = r.loi || 'Không đăng nhập được'; return; }
+    AUTH.token = r.token; AUTH.me = r.me; AUTH.quota = r.quota;
+    localStorage.setItem('cv-token', r.token);
+    SOLO = false; ONLINE = true;
+    document.getElementById('loginView').hidden = true;
+    document.getElementById('appWrap').hidden = false;
+    await vaoApp();
+  } catch (err) {
+    e.hidden = false;
+    e.textContent = err.name === 'AbortError'
+      ? 'Máy chủ không trả lời. Kiểm tra lại link.'
+      : 'Lỗi kết nối: ' + err.message;
+  } finally { btn.disabled = false; btn.textContent = 'Đăng nhập'; }
+}
+
+function dangXuatCucBo() {
+  AUTH = { token: '', me: null, quota: null };
+  localStorage.removeItem('cv-token');
+  ONLINE = false;
+}
+
+async function dangXuat() {
+  if (!confirm('Đăng xuất khỏi tài khoản này?')) return;
+  try { await api('dangXuat', {}); } catch (e) {}
+  dangXuatCucBo();
+  posts = []; catalog = [];
+  location.reload();
+}
+
+// ─── Hiển thị hạn mức ────────────────────────────────────
+function veHanMuc() {
+  const el = document.getElementById('quotaBar');
+  if (!el) return;
+  if (!AUTH.quota || laAdmin()) { el.hidden = true; return; }
+  const q = AUTH.quota;
+  const het = q.conLai <= 0;
+  const pct = q.hanMuc ? Math.min(100, (q.daDung / q.hanMuc) * 100) : 0;
+  el.hidden = false;
+  el.className = 'quota-bar' + (het ? ' het' : '');
+  el.innerHTML =
+    `<div class="qb-top"><b>${het ? '🔒 Hết lượt hôm nay' : 'Còn ' + q.conLai + ' lượt đăng hôm nay'}</b>
+      <span>${q.daDung}/${q.hanMuc}</span></div>
+     <div class="qb-track"><div class="qb-fill" style="width:${pct}%"></div></div>
+     ${het ? '<div class="qb-note">Hạn mức tự đặt lại lúc 0 giờ. Cần thêm lượt, báo quản trị.</div>' : ''}`;
+  if (het !== veHanMuc._hetCu) { veHanMuc._hetCu = het; if (typeof renderPosts === 'function') renderPosts(); }
+}
+
+// ─── Đồng bộ bài từ máy chủ ──────────────────────────────
+// Ảnh tải 1 lần rồi lưu cache trong IndexedDB; lần sau không tải lại.
+async function layAnhCache(imageId) {
+  try { const c = await idbGet('img_' + imageId); if (c) return c; } catch (e) {}
+  const r = await api('layAnh', { imageId: imageId });
+  if (!r.ok) return null;
+  try { await idbSet('img_' + imageId, r.dataUrl); } catch (e) {}
+  return r.dataUrl;
+}
+
+let dangDongBo = false;
+
+async function dongBo(hienTienTrinh) {
+  if (SOLO || dangDongBo) return;
+  dangDongBo = true;
+  const bar = document.getElementById('syncBar');
+  const show = t => { if (bar && hienTienTrinh) { bar.hidden = false; bar.textContent = t; } };
+
+  try {
+    show('Đang tải danh sách bài...');
+    const r = await api('dongBo', {});
+    if (!r.ok) throw new Error(r.loi || 'Lỗi đồng bộ');
+
+    const tong = r.posts.reduce((n, p) => n + p.imageIds.length, 0);
+    let xong = 0;
+    const moi = [];
+
+    for (const p of r.posts) {
+      const imgs = [];
+      for (const id of p.imageIds) {
+        const d = await layAnhCache(id);
+        if (d) imgs.push(d);
+        xong++;
+        if (xong % 3 === 0) show(`Đang tải ảnh ${xong}/${tong}...`);
+      }
+      moi.push({
+        id: p.id, images: imgs, content: p.content || '',
+        date: p.createdAt, starred: p.starred,
+        status: p.status, ownerName: p.ownerName, cuaToi: p.cuaToi,
+        imageIds: p.imageIds,
+        // giữ mốc khoá cục bộ nếu bài đã có
+        sharedAt: (posts.find(x => x.id === p.id) || {}).sharedAt
+      });
+    }
+
+    // KHÔNG BAO GIỜ xoá bài chỉ có trong máy (chưa lên máy chủ).
+    // Bài có imageIds = đã ở máy chủ; không có = bài cũ/cục bộ chưa đẩy lên.
+    const cucBo = posts.filter(p => !p.imageIds);
+    posts = moi.concat(cucBo);
+    await saveNow();
+    renderPosts();
+    show('');
+    if (bar) bar.hidden = true;
+    nhacDayBaiCu();
+    return true;
+  } catch (err) {
+    if (bar) { bar.hidden = false; bar.textContent = '⚠️ Không đồng bộ được: ' + err.message; }
+    return false;
+  } finally { dangDongBo = false; }
+}
+
+// ─── Vào app sau khi đăng nhập ───────────────────────────
+async function vaoApp() {
+  const h = document.getElementById('userChip');
+  if (h && AUTH.me) {
+    h.hidden = false;
+    h.innerHTML = `<b>${esc(AUTH.me.hoTen || AUTH.me.username)}</b>` +
+      (laAdmin() ? '<span class="role-tag">ADMIN</span>' : '');
+  }
+  document.getElementById('adminBtn').hidden = !laAdmin();
+  veHanMuc();
+  await dongBo(true);
+}
+
+// ─── Khởi động: quyết định chạy một mình hay nối máy chủ ──
+async function khoiDongMang() {
+  if (!API_URL) {           // chưa cấu hình → chạy offline như bản cũ
+    SOLO = true;
+    document.getElementById('loginView').hidden = true;
+    document.getElementById('appWrap').hidden = false;
+    return;
+  }
+  if (!AUTH.token) { moManHinhDangNhap(); return; }
+
+  try {
+    const r = await api('toiLaAi', {}, { timeout: 20000 });
+    if (!r.ok) { moManHinhDangNhap(r.loi); return; }
+    AUTH.me = r.me; AUTH.quota = r.quota; ONLINE = true; SOLO = false;
+    document.getElementById('loginView').hidden = true;
+    document.getElementById('appWrap').hidden = false;
+    await vaoApp();
+  } catch (err) {
+    if (err.message === 'PHIEN_HET_HAN') { moManHinhDangNhap('Phiên đã hết hạn, đăng nhập lại'); return; }
+    // mất mạng → dùng dữ liệu đã cache
+    ONLINE = false;
+    document.getElementById('loginView').hidden = true;
+    document.getElementById('appWrap').hidden = false;
+    const bar = document.getElementById('syncBar');
+    if (bar) { bar.hidden = false; bar.innerHTML = '📴 Đang offline — dùng dữ liệu đã tải. <button onclick="dongBo(true)">Thử lại</button>'; }
+    renderPosts();
+  }
+}
+
+
+// ══════════════════════════════════════════════════════════
+//  BẢNG ĐIỀU KHIỂN ADMIN
+// ══════════════════════════════════════════════════════════
+let adminTab = 'users';
+
+function openAdmin() {
+  if (!laAdmin()) return;
+  toggleView('admin');
+  veAdmin();
+}
+
+function chonTabAdmin(t) { adminTab = t; veAdmin(); }
+
+async function veAdmin() {
+  const el = document.getElementById('adminBody');
+  if (!el) return;
+  el.innerHTML = `
+    <div class="tabs">
+      <button class="tab${adminTab === 'users' ? ' active' : ''}" onclick="chonTabAdmin('users')">Tài khoản</button>
+      <button class="tab${adminTab === 'duyet' ? ' active' : ''}" onclick="chonTabAdmin('duyet')">Chờ duyệt</button>
+      <button class="tab${adminTab === 'thongke' ? ' active' : ''}" onclick="chonTabAdmin('thongke')">Thống kê</button>
+    </div>
+    <div id="adminPane"><div class="st-note">Đang tải...</div></div>`;
+
+  try {
+    if (adminTab === 'users') await veTabUsers();
+    else if (adminTab === 'duyet') await veTabDuyet();
+    else await veTabThongKe();
+  } catch (err) {
+    document.getElementById('adminPane').innerHTML =
+      `<div class="ph-found warn">Không tải được: ${esc(err.message)}</div>`;
+  }
+}
+
+// ─── Tài khoản ───────────────────────────────────────────
+async function veTabUsers() {
+  const r = await api('dsNguoiDung', {});
+  if (!r.ok) throw new Error(r.loi);
+
+  document.getElementById('adminPane').innerHTML = `
+    <button class="st-btn st-main" onclick="moTaoUser()">➕ Thêm tài khoản</button>
+    ${r.users.map(u => {
+      const pct = u.hanMuc ? Math.min(100, (u.daDungHomNay / u.hanMuc) * 100) : 0;
+      const het = u.hanMuc && u.daDungHomNay >= u.hanMuc;
+      return `<div class="au-item${u.active ? '' : ' off'}">
+        <div class="au-top">
+          <div>
+            <b>${esc(u.hoTen || u.username)}</b>
+            ${u.role === 'admin' ? '<span class="role-tag">ADMIN</span>' : ''}
+            ${u.active ? '' : '<span class="off-tag">ĐÃ KHOÁ</span>'}
+            <div class="au-sub">@${esc(u.username)} · đã đăng tổng ${u.tongDaDang} bài</div>
+          </div>
+        </div>
+        ${u.role === 'admin' ? '<div class="au-sub">Không giới hạn lượt đăng</div>' : `
+        <div class="au-quota">
+          <div class="qb-track"><div class="qb-fill${het ? ' het' : ''}" style="width:${pct}%"></div></div>
+          <span>${u.daDungHomNay}/${u.hanMuc} hôm nay</span>
+        </div>
+        <div class="au-set">
+          <label>Hạn mức/ngày</label>
+          <input type="number" min="0" max="999" value="${u.hanMuc}"
+            onchange="datHanMuc('${u.id}', this.value)">
+        </div>`}
+        <div class="au-acts">
+          <button onclick="doiMatKhauUser('${u.id}','${esc(u.username)}')">Đổi mật khẩu</button>
+          <button onclick="batTatUser('${u.id}', ${u.active ? 'false' : 'true'})">${u.active ? 'Khoá' : 'Mở khoá'}</button>
+        </div>
+      </div>`;
+    }).join('')}`;
+}
+
+async function datHanMuc(id, v) {
+  const r = await api('suaNguoiDung', { id: id, hanMuc: Number(v) || 0 });
+  showToast(r.ok ? '✅ Đã đặt hạn mức ' + v + ' lượt/ngày' : '❌ ' + r.loi, 2500);
+  if (r.ok) veAdmin();
+}
+
+async function batTatUser(id, bat) {
+  if (!confirm(bat ? 'Mở khoá tài khoản này?' : 'Khoá tài khoản này?\nNgười đó sẽ bị đăng xuất ngay.')) return;
+  const r = await api('suaNguoiDung', { id: id, active: bat });
+  showToast(r.ok ? '✅ Xong' : '❌ ' + r.loi, 2500);
+  veAdmin();
+}
+
+async function doiMatKhauUser(id, un) {
+  const mk = prompt('Mật khẩu mới cho "' + un + '" (từ 4 ký tự):');
+  if (!mk) return;
+  const r = await api('suaNguoiDung', { id: id, password: mk });
+  alert(r.ok ? 'Đã đổi mật khẩu cho ' + un + '\n\nMật khẩu mới: ' + mk + '\n\nHãy báo lại cho người đó.' : r.loi);
+}
+
+function moTaoUser() {
+  document.getElementById('newUserModal').hidden = false;
+  ['nuUser', 'nuPass', 'nuName'].forEach(i => document.getElementById(i).value = '');
+  document.getElementById('nuLimit').value = 10;
+}
+
+async function taoUser() {
+  const un = document.getElementById('nuUser').value.trim();
+  const pw = document.getElementById('nuPass').value;
+  const hn = document.getElementById('nuName').value.trim();
+  const hm = document.getElementById('nuLimit').value;
+  if (!un || !pw) { showToast('Nhập tên đăng nhập và mật khẩu', 2500); return; }
+
+  const r = await api('taoNguoiDung', { username: un, password: pw, hoTen: hn, hanMuc: Number(hm) || 10 });
+  if (!r.ok) { showToast('❌ ' + r.loi, 3000); return; }
+  document.getElementById('newUserModal').hidden = true;
+  alert('ĐÃ TẠO TÀI KHOẢN\n\nTên đăng nhập: ' + un + '\nMật khẩu: ' + pw +
+    '\nHạn mức: ' + (Number(hm) || 10) + ' lượt/ngày\n\nGửi thông tin này cho nhân viên.');
+  veAdmin();
+}
+
+// ─── Chờ duyệt ───────────────────────────────────────────
+async function veTabDuyet() {
+  const r = await api('dongBo', {});
+  if (!r.ok) throw new Error(r.loi);
+  const cho = r.posts.filter(p => p.status === 'pending');
+
+  const pane = document.getElementById('adminPane');
+  if (!cho.length) {
+    pane.innerHTML = '<div class="empty-state"><div class="empty-icon">✅</div><h3>Không có bài chờ duyệt</h3></div>';
+    return;
+  }
+
+  pane.innerHTML = cho.map(p => `<div class="au-item">
+    <div class="au-sub">${esc(p.ownerName || '')} gửi · ${formatDate(p.createdAt)}</div>
+    <div class="pend-imgs" id="pi_${p.id}">${p.imageIds.length ? 'Đang tải ảnh...' : ''}</div>
+    <div class="pend-text">${esc(p.content || '(không có nội dung)')}</div>
+    <div class="au-acts">
+      <button class="ok" onclick="duyet('${p.id}', true)">✅ Duyệt</button>
+      <button onclick="duyet('${p.id}', false)">❌ Từ chối</button>
+    </div>
+  </div>`).join('');
+
+  // tải ảnh xem trước
+  for (const p of cho) {
+    const box = document.getElementById('pi_' + p.id);
+    if (!box || !p.imageIds.length) continue;
+    const imgs = [];
+    for (const id of p.imageIds.slice(0, 4)) {
+      const d = await layAnhCache(id);
+      if (d) imgs.push(`<img src="${d}" alt="">`);
+    }
+    box.innerHTML = imgs.join('') + (p.imageIds.length > 4 ? `<span class="pend-more">+${p.imageIds.length - 4}</span>` : '');
+  }
+}
+
+async function duyet(id, ok) {
+  if (!ok && !confirm('Từ chối bài này?')) return;
+  const r = await api('duyetBai', { id: id, duyet: ok });
+  showToast(r.ok ? (ok ? '✅ Đã duyệt, bài vào kho chung' : 'Đã từ chối') : '❌ ' + r.loi, 2500);
+  veAdmin();
+  if (ok) dongBo(false);
+}
+
+// ─── Thống kê ────────────────────────────────────────────
+// Đẩy bài đang có trong máy lên máy chủ (dùng khi chuyển kho cũ lên)
+async function dayLenMayChu() {
+  const chuaLen = posts.filter(p => !p.imageIds);   // bài cục bộ chưa có trên máy chủ
+  if (!chuaLen.length) { alert('Không có bài nào trong máy cần đẩy lên.\n\nNếu muốn chuyển kho cũ: vào Cài đặt → Bộ nhớ → Khôi phục từ file trước.'); return; }
+
+  if (!confirm(`ĐẨY ${chuaLen.length} BÀI LÊN MÁY CHỦ\n\n` +
+    `Tổng ${chuaLen.reduce((n,p)=>n+(p.images||[]).length,0)} ảnh.\n` +
+    `Có thể mất 5–15 phút. Đừng tắt trang.\n\nBắt đầu?`)) return;
+
+  // Hiện tiến trình ở chỗ đang đứng (bảng admin hoặc màn hình chính)
+  const pane = document.getElementById('adminPane') && !document.getElementById('adminView').hidden
+    ? document.getElementById('adminPane')
+    : document.getElementById('mainView');
+  const box = document.createElement('div');
+  box.className = 'ph-found';
+  pane.insertBefore(box, pane.firstChild);
+  box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+  const LO = 3;   // đẩy 3 bài một lượt cho khỏi quá nặng
+  let da = 0, loi = 0;
+  for (let i = 0; i < chuaLen.length; i += LO) {
+    const lo = chuaLen.slice(i, i + LO);
+    box.innerHTML = `⏳ Đang đẩy bài ${i + 1}–${Math.min(i + LO, chuaLen.length)} / ${chuaLen.length}...<br>
+      <small>Đừng tắt trang, đừng khoá màn hình</small>`;
+    try {
+      const r = await api('napHangLoat', { posts: lo.map(p => ({
+        content: p.content || '', images: p.images || [],
+        starred: !!p.starred, date: p.date
+      }))}, { timeout: 300000 });
+      if (r.ok) {
+        da += r.da;
+        // Máy chủ đã nhận → mới bỏ bản trong máy, tránh trùng sau khi đồng bộ.
+        // Lô nào lỗi thì GIỮ NGUYÊN trong máy để đẩy lại.
+        const daDay = new Set(lo.map(p => p.id));
+        posts = posts.filter(p => !daDay.has(p.id));
+        await saveNow();
+      } else loi += lo.length;
+    } catch (e) { loi += lo.length; }
+  }
+
+  box.innerHTML = `✅ Đã đẩy <b>${da}</b> bài lên máy chủ` +
+    (loi ? `<br>⚠️ ${loi} bài lỗi — vẫn còn trong máy, bấm đẩy lại để thử tiếp` : '');
+  await dongBo(true);
+  showToast(loi ? `Xong ${da} bài, ${loi} bài cần đẩy lại` : `✅ Xong — ${da} bài đã lên kho chung`, 5000);
+}
+
+// Admin đăng nhập mà máy còn bài cũ chưa lên → nhắc ngay trên màn hình chính
+function nhacDayBaiCu() {
+  const cu = document.getElementById('nhacDayBai');
+  if (cu) cu.remove();
+  if (!laAdmin()) return;
+  const n = posts.filter(p => !p.imageIds).length;
+  if (!n) return;
+  const el = document.createElement('div');
+  el.id = 'nhacDayBai';
+  el.className = 'ph-found warn';
+  el.style.marginBottom = '14px';
+  el.innerHTML = `<div class="ph-found-top">📦 Máy này còn <b>${n} bài cũ</b> chưa lên máy chủ — nhân viên chưa thấy được.</div>
+    <div class="ph-found-acts" style="margin-top:10px">
+      <button class="phrase-edit-btn" onclick="dayLenMayChu()">⬆️ Đẩy ${n} bài lên kho chung</button>
+    </div>`;
+  const main = document.getElementById('mainView');
+  main.insertBefore(el, main.firstChild);
+}
+
+async function veTabThongKe() {
+  const r = await api('thongKe', {});
+  if (!r.ok) throw new Error(r.loi);
+  const cucBo = posts.filter(p => !p.imageIds).length;
+  document.getElementById('adminPane').innerHTML = `
+    ${cucBo ? `<div class="ph-found warn">
+      <div class="ph-found-top">Có <b>${cucBo}</b> bài nằm trong máy này chưa lên máy chủ</div>
+      <div class="ph-found-acts"><button class="phrase-edit-btn" onclick="dayLenMayChu()">⬆️ Đẩy toàn bộ lên máy chủ</button></div>
+    </div>` : ''}
+    <div class="st-stats">
+      <div><b>${r.homNay}</b><span>lượt hôm nay</span></div>
+      <div><b>${r.tongBai}</b><span>bài trong kho</span></div>
+      <div><b>${r.choDuyet}</b><span>chờ duyệt</span></div>
+    </div>
+    <h3 style="margin:20px 0 10px;font-size:16px">Lượt đăng gần đây</h3>
+    ${r.ganDay.length ? r.ganDay.map(x => `<div class="log-row">
+      <b>${esc(x.userName || '')}</b>
+      <span>${new Date(x.luc).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
+    </div>`).join('') : '<p class="st-note">Chưa có lượt đăng nào.</p>'}
+    <p class="st-note" style="margin-top:14px">Nhật ký đầy đủ nằm trong bảng ShareLog của file Google Sheets.</p>`;
+}
+
 // ═══ Phiên bản & tự kiểm tra bản mới ═══
-const APP_VERSION = '2026.11.11-25';
+const APP_VERSION = '2026.12.04-31';
 
 async function checkUpdate(manual) {
   try {
@@ -1191,6 +1780,7 @@ function toggleView(view) {
   document.getElementById('mainView').hidden = view !== 'main';
   document.getElementById('settingsView').hidden = view !== 'settings';
   document.getElementById('collageView').hidden = view !== 'collage';
+  document.getElementById('adminView').hidden = view !== 'admin';
   document.getElementById('settingsBtn').classList.toggle('active', view === 'settings');
   if (view === 'settings') { renderVars(); }
   if (view === 'collage') { renderCollageHome(); }
@@ -1412,14 +2002,51 @@ async function savePost() {
   const content = document.getElementById('contentInput').value.trim();
   if (!currentImages.length && !content) { showToast('Thêm ảnh hoặc nội dung'); return; }
   const sorted = await sortImages(currentImages);
-  if (editingId) {
-    const idx = posts.findIndex(p => p.id === editingId);
-    if (idx > -1) { posts[idx].images = sorted; posts[idx].content = content; }
-  } else {
-    posts.unshift({ id: Date.now().toString(), images: sorted, content, date: new Date().toISOString() });
+
+  // ── Chạy một mình (chưa nối máy chủ) ──
+  if (SOLO) {
+    if (editingId) {
+      const idx = posts.findIndex(p => p.id === editingId);
+      if (idx > -1) { posts[idx].images = sorted; posts[idx].content = content; }
+    } else {
+      posts.unshift({ id: Date.now().toString(), images: sorted, content, date: new Date().toISOString() });
+    }
+    save(); closeModal(); renderPosts();
+    showToast(editingId ? 'Đã cập nhật!' : 'Đã lưu bài đăng!');
+    return;
   }
-  save(); closeModal(); renderPosts();
-  showToast(editingId ? 'Đã cập nhật!' : 'Đã lưu bài đăng!');
+
+  // ── Có máy chủ: gửi lên, ảnh mới gửi base64, ảnh cũ giữ theo id ──
+  const cu = editingId ? posts.find(p => p.id === editingId) : null;
+  const idCu = (cu && cu.imageIds) || [];
+  const anhCu = (cu && cu.images) || [];
+  const giuLai = [], anhMoi = [];
+  sorted.forEach(src => {
+    const i = anhCu.indexOf(src);
+    if (i > -1 && idCu[i]) giuLai.push(idCu[i]); else anhMoi.push(src);
+  });
+
+  const btn = document.querySelector('#postModal .btn-primary');
+  if (btn) { btn.disabled = true; btn.textContent = 'Đang gửi lên máy chủ...'; }
+
+  try {
+    const r = await api('luuBai', { post: {
+      id: editingId || '', content: content,
+      imageIdsGiuLai: giuLai, anhMoi: anhMoi,
+      starred: cu ? !!cu.starred : false
+    }}, { timeout: 180000 });
+
+    if (!r.ok) { showToast('❌ ' + r.loi, 3500); return; }
+    closeModal();
+    await dongBo(true);
+    showToast(r.status === 'pending'
+      ? '✅ Đã gửi — bài đang CHỜ QUẢN TRỊ DUYỆT'
+      : (editingId ? '✅ Đã cập nhật' : '✅ Đã lưu vào kho chung'), 4000);
+  } catch (err) {
+    showToast('❌ Không gửi được: ' + err.message, 3500);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Lưu bài đăng'; }
+  }
 }
 
 // ═══ Share to Zalo: 1 nút = tất cả ảnh + văn bản ═══
@@ -2332,7 +2959,10 @@ function openFlow(id, e) {
   if (e) e.stopPropagation();
   const post = posts.find(p => p.id === id);
   if (!post) return;
+  if (post.status === 'pending') { showToast('Bài đang chờ quản trị duyệt', 3000); return; }
+  if (post.status === 'rejected') { showToast('Bài đã bị từ chối', 3000); return; }
   if (isLocked(post)) { lockedHint(id); return; }
+  if (!conLuotDang()) return;          // hết lượt thì chặn ngay, khỏi mở màn hình
 
   const imgs = post.images || [];
   flow = { postId: id, picked: new Set(imgs.map((_, i) => i)), textOn: !!post.content, shared: false, copied: false };
@@ -2454,10 +3084,36 @@ function renderFlow() {
 // CHIA SẺ
 // mode 'feed'  : đăng Nhật ký → CHỈ gửi ảnh, text vào clipboard (kèm text sẽ lỗi Nhật ký)
 // mode 'chat'  : gửi tin nhắn → gửi ảnh + text cùng lúc (Zalo chat nhận được)
+function hetLuot() {
+  return !SOLO && !laAdmin() && AUTH.quota && AUTH.quota.conLai <= 0;
+}
+
+// Kiểm tra hạn mức ĐỒNG BỘ (không await) để iOS không mất quyền chia sẻ
+function conLuotDang() {
+  if (SOLO || laAdmin() || !AUTH.quota) return true;
+  if (AUTH.quota.conLai > 0) return true;
+  alert('HẾT LƯỢT ĐĂNG HÔM NAY\n\n' +
+    `Bạn đã dùng ${AUTH.quota.daDung}/${AUTH.quota.hanMuc} lượt.\n` +
+    'Hạn mức tự đặt lại lúc 0 giờ.\n\nCần thêm lượt, hãy báo quản trị.');
+  return false;
+}
+
+// Báo máy chủ trừ 1 lượt — gọi SAU khi chia sẻ xong
+function truLuotDang(postId) {
+  if (SOLO || laAdmin()) return;
+  api('xinLuotDang', { postId: postId }).then(r => {
+    if (!r.ok && r.loi === 'HET_HAN_MUC') {
+      showToast('⚠️ Lượt này vượt hạn mức — quản trị sẽ thấy trong nhật ký', 4000);
+    }
+    veHanMuc();
+  }).catch(() => {});
+}
+
 function flowShare(mode) {
   if (!flow) return;
   const post = posts.find(p => p.id === flow.postId);
   if (!post) return;
+  if (!conLuotDang()) return;
 
   const wantText = flow.textOn && !!post.content;
   const idxs = [...flow.picked].sort((a, b) => a - b);
@@ -2500,7 +3156,8 @@ function flowShare(mode) {
 
   navigator.share(data)
     .then(() => {
-      markShared(post.id);          // đánh dấu đã chia sẻ hôm nay
+      markShared(post.id);          // khoá 5/12 tiếng cục bộ
+      truLuotDang(post.id);         // trừ hạn mức trên máy chủ
       if (mode === 'feed' && wantText) {
         flow.copied = textCopied;
         flow.shared = true;
@@ -2770,7 +3427,14 @@ function confirmDelete(id) {
   bar.innerHTML = `<span>Xoá bài đăng này?</span><button class="confirm-no" onclick="this.closest('.confirm-bar').remove()">Huỷ</button><button class="confirm-yes" onclick="deletePost('${id}')">Xoá</button>`;
   card.appendChild(bar);
 }
-function deletePost(id) { posts = posts.filter(p => p.id !== id); save(); renderPosts(); showToast('Đã xoá'); }
+async function deletePost(id) {
+  if (SOLO) { posts = posts.filter(p => p.id !== id); save(); renderPosts(); showToast('Đã xoá'); return; }
+  const r = await api('xoaBai', { id: id }).catch(e => ({ ok: false, loi: e.message }));
+  if (!r.ok) { showToast('❌ ' + r.loi, 3000); return; }
+  posts = posts.filter(p => p.id !== id);
+  await saveNow(); renderPosts();
+  showToast('Đã xoá');
+}
 
 // ═══ Lightbox ═══
 function openLightbox(images, idx) {
@@ -3151,6 +3815,8 @@ function renderPosts() {
   const q = (si && !sw.hidden ? si.value : '').trim();
   const qn = noAccent(q);
   let list = posts.filter(p => {
+    // Bài cũ chỉ nằm trong máy (chưa lên máy chủ) — chỉ admin thấy
+    if (!SOLO && !laAdmin() && !p.imageIds) return false;
     if (!postInGroup(p, activeGroup)) return false;
     if (!qn) return true;
     return noAccent(p.content || '').includes(qn);
@@ -3229,12 +3895,16 @@ function renderPosts() {
       : '';
 
     let metaHtml;
-    if (locked) metaHtml = `<span class="lock-tag">🔒 Mở sau ${fmtLeft(left)}</span>`;
+    const cho = post.status === 'pending';
+    const tuChoi = post.status === 'rejected';
+    if (cho) metaHtml = `<span class="pend-tag">⏳ Chờ duyệt</span>`;
+    else if (tuChoi) metaHtml = `<span class="rej-tag">✕ Bị từ chối</span>`;
+    else if (locked) metaHtml = `<span class="lock-tag">🔒 Mở sau ${fmtLeft(left)}</span>`;
     else if (star && post.sharedAt) metaHtml = `<span class="star-tag">⭐ Ghim · ${sharedTime}</span>`;
     else if (star) metaHtml = `<span class="star-tag">⭐ Ghim</span>`;
     else metaHtml = metaParts;
 
-    return `<div class="post-card${locked ? ' shared' : ''}${star ? ' starred' : ''}" data-id="${post.id}">
+    return `<div class="post-card${locked ? ' shared' : ''}${star ? ' starred' : ''}${cho ? ' pend' : ''}" data-id="${post.id}">
       <div class="compact-row" onclick="togglePost('${post.id}', event)">
         ${thumbHtml}
         <div class="compact-info">
@@ -3245,8 +3915,12 @@ function renderPosts() {
           ${post.content ? `<button class="compact-cp" onclick="copyText('${post.id}', event)" title="Copy nội dung">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
           </button>` : ''}
-          ${locked
+          ${(cho || tuChoi)
+            ? `<button class="compact-copy locked" onclick="event.stopPropagation();showToast('${cho ? 'Bài đang chờ quản trị duyệt' : 'Bài đã bị từ chối'}',3000)">${cho ? '⏳' : '✕'}</button>`
+            : locked
             ? `<button class="compact-copy locked" onclick="lockedHint('${post.id}', event)" title="Đang khoá">🔒 ${fmtLeft(left)}</button>`
+            : hetLuot()
+            ? `<button class="compact-copy locked" onclick="event.stopPropagation();conLuotDang()" title="Hết lượt hôm nay">🔒 Hết lượt</button>`
             : `<button class="compact-copy" onclick="openFlow('${post.id}', event)" title="Đăng bài này">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
             Đăng
@@ -3344,6 +4018,7 @@ document.getElementById('phraseModal').addEventListener('click', function(e) { i
   checkDraft();
   requestPersist();   // xin Safari giữ dữ liệu, không tự xoá
   startLockTimer();   // đếm ngược mở khoá
+  await khoiDongMang();                         // đăng nhập / đồng bộ máy chủ
   setTimeout(() => checkUpdate(false), 1500);   // âm thầm kiểm tra bản mới
 })();
 </script>
