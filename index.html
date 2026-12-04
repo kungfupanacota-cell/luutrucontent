@@ -1529,6 +1529,35 @@ async function layAnhCache(imageId) {
   return r.dataUrl;
 }
 
+// Lấy nhiều ảnh trong 1 lần gọi máy chủ (nhanh hơn nhiều so với từng ảnh)
+let _coLayNhieu = true;
+async function layNhieuAnhCache(ids) {
+  const kq = {}; let thieu = [];
+  for (const id of ids) {
+    try { const c = await idbGet('img_' + id); if (c) { kq[id] = c; continue; } } catch (e) {}
+    thieu.push(id);
+  }
+  if (thieu.length && _coLayNhieu) {
+    try {
+      const r = await api('layNhieuAnh', { imageIds: thieu }, { timeout: 120000 });
+      if (r.ok && r.anh) {
+        for (const id of Object.keys(r.anh)) {
+          const d = r.anh[id];
+          if (d) { kq[id] = d; try { await idbSet('img_' + id, d); } catch (e) {} }
+        }
+        thieu = thieu.filter(id => !(id in r.anh));   // ảnh máy chủ chưa kịp gửi (lô quá nặng)
+      } else if (/Không hiểu yêu cầu/.test((r && r.loi) || '')) {
+        _coLayNhieu = false;                           // máy chủ bản cũ → lấy từng ảnh
+      }
+    } catch (e) {}
+  }
+  for (const id of thieu) {
+    if (kq[id]) continue;
+    try { const d = await layAnhCache(id); if (d) kq[id] = d; } catch (e) {}
+  }
+  return kq;
+}
+
 let dangDongBo = false;
 
 // Ảnh xem trước lấy thẳng từ Google Drive → hiện ngay, không phải chờ tải
@@ -1541,9 +1570,9 @@ function taiGapBai(id) {
   if (!thieuAnh(p)) return Promise.resolve(true);
   if (_dangGap[id]) return _dangGap[id];
   return _dangGap[id] = (async () => {
-    const arr = await Promise.all(p.imageIds.map(i => layAnhCache(i).catch(() => null)));
+    const kq = await layNhieuAnhCache(p.imageIds);
     const cur = posts.find(x => x.id === id);
-    if (cur) cur.images = arr.filter(Boolean);
+    if (cur) cur.images = p.imageIds.map(i => kq[i]).filter(Boolean);
     delete _dangGap[id];
     save(); renderPosts();
     return !thieuAnh(cur);
@@ -1624,9 +1653,14 @@ async function dongBo(hienTienTrinh) {
       const tho = async () => {
         while (viTri < canTai.length) {
           while (nhuong()) await new Promise(r => setTimeout(r, 700));   // nhường mạng cho trang quản lý
-          const v = canTai[viTri++];
-          if (!v.bai.images[v.i]) { try { v.bai.images[v.i] = await layAnhCache(v.id); } catch (e) {} }
-          xong++;
+          const lo = canTai.slice(viTri, viTri + 6); viTri += lo.length;   // 6 ảnh / lần gọi
+          const can = lo.filter(v => !v.bai.images[v.i]);
+          if (can.length) {
+            let kq = {};
+            try { kq = await layNhieuAnhCache(can.map(v => v.id)); } catch (e) {}
+            can.forEach(v => { if (kq[v.id]) v.bai.images[v.i] = kq[v.id]; });
+          }
+          xong += lo.length;
           show(`🔄 Đang lưu ảnh gốc về máy ${xong}/${tong} (chỉ lần đầu) — cứ dùng bình thường`);
           if (Date.now() - lanVe > 1500) { lanVe = Date.now(); ganVao(); renderPosts(); }
         }
@@ -2140,7 +2174,7 @@ async function veTabThongKe() {
 }
 
 // ═══ Phiên bản & tự kiểm tra bản mới ═══
-const APP_VERSION = '2026.12.04-35';
+const APP_VERSION = '2026.12.04-36';
 
 async function checkUpdate(manual) {
   try {
