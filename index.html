@@ -92,7 +92,39 @@
   .post-content, .rw-box, .flow-textbox { -webkit-touch-callout: default; -webkit-user-select: text; user-select: text; }
 
   /* ── Header ── */
-  .header { padding: 18px 0 16px; display: flex; align-items: center; justify-content: space-between; }
+  .header { padding: 18px 0 16px; display: flex; align-items: center; justify-content: space-between;
+    position: relative; padding-top: calc(14px + env(safe-area-inset-top, 0px)); }
+  .header-left { padding-right: 62px; min-width: 0; }
+  /* Avatar góc phải */
+  .me-avatar { position: absolute; right: 0; top: calc(12px + env(safe-area-inset-top, 0px));
+    width: 50px; height: 50px; border-radius: 50%; padding: 0; border: 2px solid var(--accent);
+    background: var(--surface-alt); overflow: hidden; cursor: pointer; display: flex;
+    align-items: center; justify-content: center; font-weight: 700; font-size: 20px; color: var(--fg);
+    -webkit-tap-highlight-color: transparent; }
+  .me-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .me-avatar.thieu-so::after { content: '!'; position: absolute; }
+  .av { border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center;
+    background: var(--accent); color: #fff; font-weight: 700; flex-shrink: 0; }
+  .av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .owner-av { position: absolute; left: 4px; bottom: 4px; width: 24px; height: 24px; font-size: 11px;
+    border: 2px solid var(--surface); z-index: 2; }
+  .owner-line { display: flex; align-items: center; gap: 8px; padding: 12px 16px 0; font-size: 14px;
+    color: var(--fg-secondary); }
+  /* Tài khoản */
+  .acc-head { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 8px 0 18px; }
+  .acc-av { width: 104px; height: 104px; font-size: 40px; border: 3px solid var(--accent); }
+  .acc-name { font-family: var(--font-display); font-size: 21px; font-weight: 700; }
+  .acc-sub { color: var(--fg-secondary); font-size: 14px; margin-top: -6px; }
+  .acc-field { display: block; margin-bottom: 14px; }
+  .acc-field span { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .acc-field input { width: 100%; padding: 14px 16px; border: 1px solid var(--border); border-radius: 13px;
+    background: var(--surface); color: var(--fg); font-size: 17px; font-family: var(--font-body); -webkit-appearance: none; }
+  .acc-field input:focus { outline: none; border-color: var(--accent); }
+  .acc-warn { background: #FFF4E0; color: #8A5300; border: 1px solid #E8A93A; border-radius: 12px;
+    padding: 12px 14px; font-size: 15px; line-height: 1.5; margin-bottom: 14px; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .acc-warn { background: #2E2412; color: #F1C27A; } }
+  .so-note { background: var(--accent-light); border: 1px solid var(--accent); border-radius: 12px;
+    padding: 10px 14px; font-size: 14px; margin-top: 10px; }
   .header-left h1 { font-family: var(--font-display); font-size: 22px; font-weight: 700; margin: 0; letter-spacing: -0.02em; }
   .header-left p { color: var(--fg-secondary); font-size: 14px; margin: 3px 0 0; }
   .header-right { display: flex; gap: 8px; }
@@ -213,7 +245,9 @@
     white-space: nowrap; }
   /* ── Đăng nhập ── */
   #loginView { min-height: 100vh; display: flex; align-items: center; justify-content: center;
-    padding: 24px 16px calc(24px + env(safe-area-inset-bottom,0px)); }
+    padding: calc(24px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px)); }
+  .settings-panel { padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px)) !important; }
+  #mainView { padding-bottom: env(safe-area-inset-bottom, 0px); }
   #loginView[hidden], #appWrap[hidden] { display: none !important; }
   .login-box { width: 100%; max-width: 400px; }
   .login-logo { font-size: 54px; text-align: center; }
@@ -428,7 +462,8 @@
   .modal-overlay[hidden] { display: none !important; }
   .modal {
     background: var(--surface); border-radius: var(--radius); width: 100%; max-width: 560px;
-    max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-lg);
+    max-height: calc(100vh - 40px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    overflow-y: auto; box-shadow: var(--shadow-lg);
   }
   .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 20px 0; }
   .modal-header h2 { font-family: var(--font-display); font-size: 1.1875rem; font-weight: 700; margin: 0; }
@@ -801,6 +836,7 @@
     <p id="postCount">0 bài đăng</p>
     <div class="user-chip" id="userChip" hidden></div>
   </div>
+  <button class="me-avatar" id="meAvatar" onclick="toggleView('account')" title="Tài khoản" hidden></button>
   <div class="header-right">
     <button class="icon-btn" id="adminBtn" onclick="openAdmin()" title="Quản trị" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
@@ -840,6 +876,15 @@
       </div>
     </div>
   </div>
+</div>
+
+<!-- TÀI KHOẢN -->
+<div id="accountView" class="settings-panel" hidden>
+  <button class="back-btn" onclick="toggleView('main')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+    Quay lại danh sách bài đăng
+  </button>
+  <div id="accountBody"></div>
 </div>
 
 <!-- QUẢN TRỊ -->
@@ -1302,6 +1347,7 @@ async function dongBo(hienTienTrinh) {
     show('🔄 Đang cập nhật — anh vẫn dùng app bình thường');
     const r = await api('dongBo', {});
     if (!r.ok) throw new Error(r.loi || 'Lỗi đồng bộ');
+    if (r.nguoi) { NGUOI = r.nguoi; try { localStorage.setItem('cv-nguoi', JSON.stringify(NGUOI)); } catch (e) {} }
 
     // Bài đã có trong máy với đúng bộ ảnh → dùng lại luôn, không đọc/tải lại ảnh
     const cuTheoId = {};
@@ -1317,14 +1363,14 @@ async function dongBo(hienTienTrinh) {
       const bai = {
         id: p.id, images: giuAnh ? cu.images : new Array(p.imageIds.length).fill(null),
         content: p.content || '', date: p.createdAt, starred: p.starred,
-        status: p.status, ownerName: p.ownerName, cuaToi: p.cuaToi,
+        status: p.status, ownerName: p.ownerName, ownerId: p.ownerId, cuaToi: p.cuaToi,
         imageIds: p.imageIds,
         sharedAt: cu ? cu.sharedAt : undefined     // giữ mốc khoá cục bộ
       };
       if (!giuAnh) {
         coThayDoi = true;
         p.imageIds.forEach((id, i) => canTai.push({ bai, i, id }));
-      } else if (!cu || cu.content !== bai.content || cu.starred !== bai.starred ||
+      } else if (!cu || cu.content !== bai.content || cu.starred !== bai.starred || cu.ownerId !== bai.ownerId ||
                  cu.status !== bai.status || cu.date !== bai.date) {
         coThayDoi = true;
       }
@@ -1379,6 +1425,178 @@ async function dongBo(hienTienTrinh) {
   } finally { dangDongBo = false; }
 }
 
+// ═══ TÀI KHOẢN: avatar, số điện thoại / Zalo, đổi mật khẩu ═══
+var NGUOI = {};
+try { NGUOI = JSON.parse(localStorage.getItem('cv-nguoi') || '{}') || {}; } catch (e) {}
+
+function chuCai(ten) { return esc(String(ten || '?').trim().charAt(0).toUpperCase() || '?'); }
+function avHtml(avatar, ten, cls, size) {
+  const st = size ? ` style="width:${size}px;height:${size}px;font-size:${Math.round(size * .42)}px"` : '';
+  return `<span class="av ${cls || ''}"${st} title="${esc(ten || '')}">` +
+    (avatar ? `<img src="${avatar}" alt="">` : chuCai(ten)) + '</span>';
+}
+function luuMe() { try { localStorage.setItem('cv-me', JSON.stringify(AUTH.me)); } catch (e) {} }
+function thieuSo() { return !SOLO && AUTH.me && !AUTH.me.phone && !AUTH.me.zalo; }
+
+function veAvatarGoc() {
+  const b = document.getElementById('meAvatar');
+  if (!b) return;
+  if (SOLO || !AUTH.me) { b.hidden = true; return; }
+  b.hidden = false;
+  b.innerHTML = AUTH.me.avatar ? `<img src="${AUTH.me.avatar}" alt="">` : chuCai(AUTH.me.hoTen || AUTH.me.username);
+  // cập nhật luôn avatar của mình trong danh bạ người đăng
+  if (AUTH.me.id) NGUOI[AUTH.me.id] = { ten: AUTH.me.hoTen || AUTH.me.username, avatar: AUTH.me.avatar || '' };
+}
+
+function veTaiKhoan() {
+  const el = document.getElementById('accountBody');
+  const me = AUTH.me;
+  if (!me) { el.innerHTML = '<p class="st-note">Chưa đăng nhập.</p>'; return; }
+  el.innerHTML = `
+    <div class="acc-head">
+      ${avHtml(me.avatar, me.hoTen || me.username, 'acc-av')}
+      <label class="cl-mini" style="cursor:pointer">📷 ${me.avatar ? 'Đổi ảnh đại diện' : 'Thêm ảnh đại diện'}
+        <input type="file" accept="image/*" hidden onchange="doiAvatar(event)"></label>
+      <div class="acc-name">${esc(me.hoTen || me.username)} ${laAdmin() ? '<span class="role-tag">ADMIN</span>' : ''}</div>
+      <div class="acc-sub">Tên đăng nhập: ${esc(me.username)}</div>
+    </div>
+
+    <div class="settings-section"><div class="settings-section-header"><div>
+      <h3>📞 Số liên hệ khi đăng bài</h3>
+      <p>Khi đăng hoặc copy bài, số trong bài tự đổi sang số của bạn</p></div></div>
+      <div class="ss-body">
+        ${thieuSo() ? '<div class="acc-warn">⚠️ Bạn cần điền ít nhất 1 số thì mới đăng bài được.</div>' : ''}
+        <label class="acc-field"><span>Số điện thoại</span>
+          <input id="accPhone" type="tel" inputmode="tel" placeholder="VD: 0912 345 678" value="${esc(me.phone || '')}"></label>
+        <label class="acc-field"><span>Số Zalo</span>
+          <input id="accZalo" type="tel" inputmode="tel" placeholder="Bỏ trống nếu trùng số điện thoại" value="${esc(me.zalo || '')}"></label>
+        <p class="st-note" style="margin:-4px 0 12px">Không bắt buộc điền cả hai. Điền 1 số thì số đó dùng cho cả gọi và Zalo.</p>
+        <button class="st-btn st-main" id="accSaveSo" onclick="luuSoLienHe()">💾 Lưu số liên hệ</button>
+      </div></div>
+
+    ${laAdmin() ? `
+    <div class="settings-section"><div class="settings-section-header"><div>
+      <h3>🔑 Đổi mật khẩu</h3><p>Chỉ tài khoản quản trị được tự đổi</p></div></div>
+      <div class="ss-body">
+        <label class="acc-field"><span>Mật khẩu hiện tại</span><input id="pwCu" type="password" autocomplete="current-password"></label>
+        <label class="acc-field"><span>Mật khẩu mới</span><input id="pwMoi" type="password" autocomplete="new-password"></label>
+        <label class="acc-field"><span>Nhập lại mật khẩu mới</span><input id="pwMoi2" type="password" autocomplete="new-password"></label>
+        <button class="st-btn st-main" id="pwBtn" onclick="doiMatKhauCuaToi()">Đổi mật khẩu</button>
+      </div></div>`
+    : `<p class="st-note" style="text-align:center;margin:6px 0 16px">🔒 Mật khẩu do quản trị cấp. Quên mật khẩu, hãy báo quản trị.</p>`}
+
+    <button class="st-btn" onclick="dangXuat()">Đăng xuất</button>`;
+}
+
+// Chuẩn hoá số: chỉ giữ chữ số, +84 → 0. Trả '' nếu trống, null nếu sai.
+function chuanSo(s) {
+  let d = String(s || '').replace(/[^\d+]/g, '');
+  if (d.startsWith('+84')) d = '0' + d.slice(3);
+  d = d.replace(/\D/g, '');
+  if (!d) return '';
+  return /^0\d{9}$/.test(d) ? d : null;
+}
+
+async function luuSoLienHe() {
+  const ph = chuanSo(document.getElementById('accPhone').value);
+  const zl = chuanSo(document.getElementById('accZalo').value);
+  if (ph === null) { alert('Số điện thoại chưa đúng.\nCần 10 số, bắt đầu bằng 0 (VD: 0912345678).'); return; }
+  if (zl === null) { alert('Số Zalo chưa đúng.\nCần 10 số, bắt đầu bằng 0 (VD: 0912345678).'); return; }
+  if (!ph && !zl) { alert('Hãy điền ít nhất 1 số (điện thoại hoặc Zalo).'); return; }
+  const b = document.getElementById('accSaveSo'); b.disabled = true; b.textContent = 'Đang lưu...';
+  try {
+    const r = await api('capNhatHoSo', { phone: ph, zalo: zl });
+    if (!r.ok) { alert(r.loi || 'Không lưu được'); return; }
+    AUTH.me = r.me; luuMe(); veAvatarGoc(); veTaiKhoan();
+    showToast('✅ Đã lưu số liên hệ', 2500);
+  } catch (e) { alert('Lỗi kết nối: ' + e.message); }
+  finally { const b2 = document.getElementById('accSaveSo'); if (b2) { b2.disabled = false; b2.textContent = '💾 Lưu số liên hệ'; } }
+}
+
+// Thu nhỏ ảnh đại diện còn 240px vuông (cắt giữa) cho nhẹ
+function nhoAnh(file) {
+  return new Promise((ok, fail) => {
+    const img = new Image();
+    img.onload = () => {
+      const S = 240, c = document.createElement('canvas'); c.width = c.height = S;
+      const m = Math.min(img.width, img.height);
+      c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, S, S);
+      URL.revokeObjectURL(img.src);
+      let q = 0.82, d = c.toDataURL('image/jpeg', q);
+      while (d.length > 40000 && q > 0.4) { q -= 0.1; d = c.toDataURL('image/jpeg', q); }
+      ok(d);
+    };
+    img.onerror = () => fail(new Error('Không đọc được ảnh'));
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+async function doiAvatar(ev) {
+  const f = ev.target.files && ev.target.files[0];
+  ev.target.value = '';
+  if (!f) return;
+  showToast('⏳ Đang lưu ảnh đại diện...', 8000);
+  try {
+    const d = await nhoAnh(f);
+    const r = await api('capNhatHoSo', { avatar: d });
+    if (!r.ok) { showToast('⚠️ ' + (r.loi || 'Không lưu được'), 3500); return; }
+    AUTH.me = r.me; luuMe(); veAvatarGoc(); veTaiKhoan(); renderPosts();
+    showToast('✅ Đã đổi ảnh đại diện', 2500);
+  } catch (e) { showToast('⚠️ ' + e.message, 3500); }
+}
+
+async function doiMatKhauCuaToi() {
+  if (!laAdmin()) return;
+  const cu = document.getElementById('pwCu').value, moi = document.getElementById('pwMoi').value,
+        moi2 = document.getElementById('pwMoi2').value;
+  if (!cu || !moi) { alert('Điền mật khẩu hiện tại và mật khẩu mới.'); return; }
+  if (moi.length < 6) { alert('Mật khẩu mới nên từ 6 ký tự trở lên.'); return; }
+  if (moi !== moi2) { alert('Hai lần nhập mật khẩu mới không khớp.'); return; }
+  const b = document.getElementById('pwBtn'); b.disabled = true; b.textContent = 'Đang đổi...';
+  try {
+    const r = await api('doiMatKhau', { cu: cu, moi: moi });
+    if (!r.ok) { alert(r.loi || 'Không đổi được'); return; }
+    ['pwCu', 'pwMoi', 'pwMoi2'].forEach(i => document.getElementById(i).value = '');
+    alert('✅ Đã đổi mật khẩu.\nLần đăng nhập sau dùng mật khẩu mới.');
+  } catch (e) { alert('Lỗi kết nối: ' + e.message); }
+  finally { b.disabled = false; b.textContent = 'Đổi mật khẩu'; }
+}
+
+// ═══ TỰ THAY SỐ ĐIỆN THOẠI / ZALO THEO NGƯỜI ĐĂNG ═══
+// Chỉ thay trên bản gửi đi — bài gốc trong kho giữ nguyên.
+// Nhận: 0912345678 · 0912 345 678 · 0912.345.678 · 0912-345-678 · +84 912 345 678
+var RE_SO = /(^|[^\d\w+])((?:\+84[ .\-]?|0)\d(?:[ .\-]?\d){8})(?!\d)/g;
+function dinhDangGiong(goc, so) {
+  // giữ kiểu viết của số gốc (cách/chấm/gạch) cho tự nhiên
+  const m = goc.match(/[ .\-]/);
+  if (!m) return so;
+  const sep = m[0];
+  return so.slice(0, 4) + sep + so.slice(4, 7) + sep + so.slice(7);
+}
+function doiSo(text) {
+  if (!text || SOLO || !AUTH.me) return text;
+  const ph = AUTH.me.phone || AUTH.me.zalo, zl = AUTH.me.zalo || AUTH.me.phone;
+  if (!ph) return text;
+  return text.replace(RE_SO, (all, truoc, so, viTri, chuoi) => {
+    // xem chữ đứng trước số trên cùng dòng: có "zalo" → dùng số Zalo
+    const dau = chuoi.lastIndexOf('\n', viTri) + 1;
+    const nhan = chuoi.slice(Math.max(dau, viTri - 30), viTri + truoc.length).toLowerCase();
+    const moi = /zalo|\bzl\b/.test(nhan) ? zl : ph;
+    return truoc + dinhDangGiong(so, moi);
+  });
+}
+function noiDungGui(post) { return doiSo(post.content || ''); }
+
+// Chặn đăng khi chưa có số
+function canSo() {
+  if (!thieuSo()) return true;
+  alert('CHƯA CÓ SỐ LIÊN HỆ\n\nBạn cần điền số điện thoại hoặc số Zalo trước khi đăng bài, ' +
+        'để bài đăng mang đúng số của bạn.');
+  toggleView('account');
+  setTimeout(() => { const i = document.getElementById('accPhone'); if (i) i.focus(); }, 300);
+  return false;
+}
+
 // ─── Vào app sau khi đăng nhập ───────────────────────────
 async function vaoApp() {
   const h = document.getElementById('userChip');
@@ -1388,6 +1606,7 @@ async function vaoApp() {
       (laAdmin() ? '<span class="role-tag">ADMIN</span>' : '');
   }
   document.getElementById('adminBtn').hidden = !laAdmin();
+  veAvatarGoc();
   veHanMuc();
   await dongBo(true);
 }
@@ -1422,6 +1641,7 @@ async function khoiDongMang() {
       const h = document.getElementById('userChip');
       if (h) { h.hidden = false; h.innerHTML = `<b>${esc(r.me.hoTen || r.me.username)}</b>` + (laAdmin() ? '<span class="role-tag">ADMIN</span>' : ''); }
       document.getElementById('adminBtn').hidden = !laAdmin();
+      veAvatarGoc();
       veHanMuc(); renderPosts();
       await dbSom;
       return;
@@ -1487,12 +1707,16 @@ async function veTabUsers() {
       const pct = u.hanMuc ? Math.min(100, (u.daDungHomNay / u.hanMuc) * 100) : 0;
       const het = u.hanMuc && u.daDungHomNay >= u.hanMuc;
       return `<div class="au-item${u.active ? '' : ' off'}">
-        <div class="au-top">
+        <div class="au-top" style="display:flex;gap:12px;align-items:center">
+          ${avHtml(u.avatar, u.hoTen || u.username, '', 46)}
           <div>
             <b>${esc(u.hoTen || u.username)}</b>
             ${u.role === 'admin' ? '<span class="role-tag">ADMIN</span>' : ''}
             ${u.active ? '' : '<span class="off-tag">ĐÃ KHOÁ</span>'}
             <div class="au-sub">@${esc(u.username)} · đã đăng tổng ${u.tongDaDang} bài</div>
+            <div class="au-sub">${u.phone || u.zalo
+              ? '📞 ' + esc(u.phone || u.zalo) + (u.zalo && u.zalo !== u.phone && u.phone ? ' · Zalo ' + esc(u.zalo) : '')
+              : '<span style="color:#C77700">⚠️ Chưa điền số liên hệ — chưa đăng bài được</span>'}</div>
           </div>
         </div>
         ${u.role === 'admin' ? '<div class="au-sub">Không giới hạn lượt đăng</div>' : `
@@ -1686,7 +1910,7 @@ async function veTabThongKe() {
 }
 
 // ═══ Phiên bản & tự kiểm tra bản mới ═══
-const APP_VERSION = '2026.12.04-33';
+const APP_VERSION = '2026.12.04-34';
 
 async function checkUpdate(manual) {
   try {
@@ -1868,6 +2092,8 @@ function toggleView(view) {
   document.getElementById('settingsView').hidden = view !== 'settings';
   document.getElementById('collageView').hidden = view !== 'collage';
   document.getElementById('adminView').hidden = view !== 'admin';
+  document.getElementById('accountView').hidden = view !== 'account';
+  if (view === 'account') veTaiKhoan();
   document.getElementById('settingsBtn').classList.toggle('active', view === 'settings');
   if (view === 'settings') { renderVars(); }
   if (view === 'collage') { renderCollageHome(); }
@@ -2203,8 +2429,9 @@ async function sendToZalo(id, e) {
   if (e) e.stopPropagation();
   const post = posts.find(p => p.id === id);
   if (!post) return;
+  if (!canSo()) return;
   const images = post.images || [];
-  const content = post.content || '';
+  const content = noiDungGui(post);
   if (!images.length && !content) return;
 
   // Tạo file từ ảnh
@@ -3051,6 +3278,7 @@ function openFlow(id, e) {
   if (post.status === 'rejected') { showToast('Bài đã bị từ chối', 3000); return; }
   if (isLocked(post)) { lockedHint(id); return; }
   if (!conLuotDang()) return;          // hết lượt thì chặn ngay, khỏi mở màn hình
+  if (!canSo()) return;                // chưa có số liên hệ → bắt điền trước
   if (thieuAnh(post)) { canAnhGoc(id).then(ok => { if (ok) openFlow(id); }); return; }
 
   const imgs = post.images || [];
@@ -3119,8 +3347,12 @@ function renderFlow() {
         <div class="pick-tick" style="position:static;width:26px;height:26px;font-size:15px;${flow.textOn ? 'background:var(--accent);border-color:var(--accent)' : ''}">${flow.textOn ? '✓' : ''}</div>
         <b style="font-size:15px">Kèm nội dung</b>
       </div>
-      <div class="pick-text-body">${esc(post.content)}</div>
+      <div class="pick-text-body">${esc(noiDungGui(post))}</div>
     </div>`;
+    if (!SOLO && AUTH.me && noiDungGui(post) !== post.content) {
+      html += `<div class="so-note">📞 Số trong bài đã đổi sang số của bạn: <b>${esc(AUTH.me.phone || AUTH.me.zalo)}</b>` +
+        (AUTH.me.zalo && AUTH.me.zalo !== AUTH.me.phone ? ` · Zalo <b>${esc(AUTH.me.zalo)}</b>` : '') + `</div>`;
+    }
   }
 
   document.getElementById('flowMid').innerHTML = html;
@@ -3210,7 +3442,7 @@ function flowShare(mode) {
   // ── Chỉ có nội dung, không ảnh ──
   if (!idxs.length) {
     if (!wantText) return;
-    const ok = copyTextDual(post.content, a => { if (flow) { flow.copied = a; renderFlow(); }
+    const ok = copyTextDual(noiDungGui(post), a => { if (flow) { flow.copied = a; renderFlow(); }
       showToast(a ? '✅ Đã copy nội dung — dán vào Zalo' : '❌ Không copy được', 3000); });
     if (ok) { flow.copied = true; renderFlow(); showToast('✅ Đã copy nội dung — dán vào Zalo', 3000); }
     return;
@@ -3221,7 +3453,7 @@ function flowShare(mode) {
   // ── Đăng Nhật ký: copy text ĐỒNG BỘ trước (không làm mất user-activation) ──
   let textCopied = false;
   if (mode === 'feed' && wantText) {
-    textCopied = copyTextDual(post.content, ok => {
+    textCopied = copyTextDual(noiDungGui(post), ok => {
       if (flow) { flow.copied = ok; renderFlow(); }
     });
   }
@@ -3233,11 +3465,11 @@ function flowShare(mode) {
   });
 
   const data = { files };
-  if (mode === 'chat' && wantText) data.text = post.content;
+  if (mode === 'chat' && wantText) data.text = noiDungGui(post);
 
   if (navigator.canShare && !navigator.canShare(data)) {
     // không kèm được text thì bỏ text ra
-    if (data.text) { delete data.text; if (wantText) textCopied = copyTextDual(post.content); }
+    if (data.text) { delete data.text; if (wantText) textCopied = copyTextDual(noiDungGui(post)); }
     if (navigator.canShare && !navigator.canShare(data)) {
       showToast('⚠️ Máy không chia sẻ được ảnh', 3500); return;
     }
@@ -3269,7 +3501,7 @@ function flowCopyTextOnly() {
   if (!flow) return;
   const post = posts.find(p => p.id === flow.postId);
   if (!post || !post.content) return;
-  const ok = copyTextDual(post.content, async2 => {
+  const ok = copyTextDual(noiDungGui(post), async2 => {
     if (flow) { flow.copied = async2; renderFlow(); }
     showToast(async2 ? '✅ Đã copy nội dung' : '❌ Không copy được', 2500);
   });
@@ -3438,6 +3670,7 @@ function copyText(id, e) {
   if (e) e.stopPropagation();
   const post = posts.find(p => p.id === id);
   if (!post || !post.content) return;
+  if (!canSo()) return;
 
   const markOk = () => {
     showToast('✅ Đã copy nội dung — giờ nhấn "Đăng"', 2800);
@@ -3447,7 +3680,7 @@ function copyText(id, e) {
     });
   };
 
-  const ok = copyTextDual(post.content, async2 => {
+  const ok = copyTextDual(noiDungGui(post), async2 => {
     if (async2) markOk();
     else showToast('❌ Không copy được. Nhấn giữ nội dung để chọn & copy', 3000);
   });
@@ -3460,7 +3693,8 @@ async function copyPost(id, e) {
   const post = posts.find(p => p.id === id);
   if (!post) return;
   const images = post.images || [];
-  const content = post.content || '';
+  if (!canSo()) return;
+  const content = noiDungGui(post);
   if (!images.length && !content) return;
 
   // Nếu chỉ có text → copy text
@@ -3943,6 +4177,7 @@ function renderPosts() {
   c.innerHTML = list.map(post => {
     const images = post.images || [];
     const soAnh = post.imageIds ? post.imageIds.length : images.length;
+    const chuBai = (!SOLO && post.ownerId) ? (NGUOI[post.ownerId] || { ten: post.ownerName || '?', avatar: '' }) : null;
     const anhDau = images[0] || (post.imageIds && post.imageIds[0] ? thumbDrive(post.imageIds[0]) : '');
     const showCount = Math.min(images.length, 4);
     const countClass = 'count-' + Math.min(showCount, 4);
@@ -3960,6 +4195,7 @@ function renderPosts() {
             <img src="${anhDau}" alt="" loading="lazy" referrerpolicy="no-referrer">
             ${soAnh > 1 ? `<span class="img-count-badge">${soAnh}</span>` : ''}
             ${isLocked(post) ? '<span class="thumb-check">🔒</span>' : ''}
+            ${chuBai ? avHtml(chuBai.avatar, chuBai.ten, 'owner-av') : ''}
           </div>${starBtn}
         </div>`
       : `<div class="thumb-wrap">
@@ -4024,6 +4260,7 @@ function renderPosts() {
         </div>
       </div>
       <div class="expanded-content">
+        ${chuBai ? `<div class="owner-line">${avHtml(chuBai.avatar, chuBai.ten, '', 26)} Đăng bởi <b>${esc(chuBai.ten)}</b></div>` : ''}
         ${images.length ? `
         <div class="select-bar" data-post="${post.id}">
           <button class="select-all-btn" onclick="toggleSelectAll('${post.id}', event)">Chọn tất cả</button>
