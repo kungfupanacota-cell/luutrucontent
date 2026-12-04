@@ -1265,6 +1265,33 @@ async function layAnhCache(imageId) {
 
 let dangDongBo = false;
 
+// Ảnh xem trước lấy thẳng từ Google Drive → hiện ngay, không phải chờ tải
+function thumbDrive(id) { return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w300'; }
+function thieuAnh(p) { return !!(p && p.imageIds && (p.images || []).length < p.imageIds.length); }
+const _dangGap = {};
+// Lấy gấp ảnh gốc của 1 bài (khi anh bấm Đăng / mở / sửa bài đó)
+function taiGapBai(id) {
+  const p = posts.find(x => x.id === id);
+  if (!thieuAnh(p)) return Promise.resolve(true);
+  if (_dangGap[id]) return _dangGap[id];
+  return _dangGap[id] = (async () => {
+    const arr = await Promise.all(p.imageIds.map(i => layAnhCache(i).catch(() => null)));
+    const cur = posts.find(x => x.id === id);
+    if (cur) cur.images = arr.filter(Boolean);
+    delete _dangGap[id];
+    save(); renderPosts();
+    return !thieuAnh(cur);
+  })();
+}
+async function canAnhGoc(id) {
+  const p = posts.find(x => x.id === id);
+  if (!thieuAnh(p)) return true;
+  showToast('⏳ Đang lấy ảnh gốc của bài này...', 6000);
+  const ok = await taiGapBai(id);
+  showToast(ok ? '✅ Ảnh đã sẵn sàng' : '⚠️ Chưa lấy đủ ảnh, thử lại sau', 2000);
+  return ok;
+}
+
 async function dongBo(hienTienTrinh) {
   if (SOLO || dangDongBo) return;
   dangDongBo = true;
@@ -1313,27 +1340,30 @@ async function dongBo(hienTienTrinh) {
       posts = moi.map(b => {
         const h = hienTai[b.id];
         if (h && h.sharedAt && h.sharedAt !== b.sharedAt) { b.sharedAt = h.sharedAt; coThayDoi = true; }
-        return Object.assign({}, b, { images: b.images.filter(Boolean) });
+        const anh = b.images.filter(Boolean);
+        const giuGap = h && h.images && h.images.length > anh.length && cungAnh(h.imageIds, b.imageIds);
+        return Object.assign({}, b, { images: giuGap ? h.images : anh });
       }).concat(cucBo);
     };
 
     if (canTai.length) {
       // Hiện danh sách ngay, ảnh về tới đâu hiện tới đó
       ganVao(); renderPosts();
+      canTai.sort((a, b) => (b.bai.starred ? 1 : 0) - (a.bai.starred ? 1 : 0));
       let xong = 0, viTri = 0, lanVe = 0;
       const tong = canTai.length;
-      show(`🔄 Đang tải ảnh mới 0/${tong} — anh vẫn dùng app bình thường`);
+      show(`🔄 Đang lưu ảnh gốc về máy 0/${tong} (chỉ lần đầu) — cứ dùng bình thường`);
       const tho = async () => {
         while (viTri < canTai.length) {
           const v = canTai[viTri++];
-          try { v.bai.images[v.i] = await layAnhCache(v.id); } catch (e) {}
+          if (!v.bai.images[v.i]) { try { v.bai.images[v.i] = await layAnhCache(v.id); } catch (e) {} }
           xong++;
-          show(`🔄 Đang tải ảnh mới ${xong}/${tong} — anh vẫn dùng app bình thường`);
+          show(`🔄 Đang lưu ảnh gốc về máy ${xong}/${tong} (chỉ lần đầu) — cứ dùng bình thường`);
           if (Date.now() - lanVe > 1500) { lanVe = Date.now(); ganVao(); renderPosts(); }
         }
       };
       // tải song song 6 ảnh một lúc thay vì từng ảnh
-      await Promise.all(Array.from({ length: Math.min(6, tong) }, tho));
+      await Promise.all(Array.from({ length: Math.min(8, tong) }, tho));
     }
 
     ganVao();
@@ -1656,7 +1686,7 @@ async function veTabThongKe() {
 }
 
 // ═══ Phiên bản & tự kiểm tra bản mới ═══
-const APP_VERSION = '2026.12.04-32';
+const APP_VERSION = '2026.12.04-33';
 
 async function checkUpdate(manual) {
   try {
@@ -1995,6 +2025,7 @@ async function sortImages(images) {
 
 // ═══ Modal ═══
 function openModal(id) {
+  if (id && thieuAnh(posts.find(p => p.id === id))) { canAnhGoc(id).then(ok => { if (ok) openModal(id); }); return; }
   editingId = id || null;
   document.getElementById('modalTitle').textContent = id ? 'Chỉnh sửa' : 'Thêm bài đăng';
   document.getElementById('saveBtn').textContent = id ? 'Cập nhật' : 'Lưu bài đăng';
@@ -3020,6 +3051,7 @@ function openFlow(id, e) {
   if (post.status === 'rejected') { showToast('Bài đã bị từ chối', 3000); return; }
   if (isLocked(post)) { lockedHint(id); return; }
   if (!conLuotDang()) return;          // hết lượt thì chặn ngay, khỏi mở màn hình
+  if (thieuAnh(post)) { canAnhGoc(id).then(ok => { if (ok) openFlow(id); }); return; }
 
   const imgs = post.images || [];
   flow = { postId: id, picked: new Set(imgs.map((_, i) => i)), textOn: !!post.content, shared: false, copied: false };
@@ -3471,6 +3503,7 @@ function togglePost(id, e) {
   if (e && (e.target.closest('button') || e.target.closest('.post-actions'))) return;
   const card = document.querySelector(`[data-id="${id}"]`);
   if (card) card.classList.toggle('expanded');
+  if (card && card.classList.contains('expanded')) taiGapBai(id);
 }
 
 // ═══ Delete ═══
@@ -3906,23 +3939,26 @@ function renderPosts() {
     return;
   }
 
+  const _moRong = [...c.querySelectorAll('.post-card.expanded')].map(el => el.dataset.id);
   c.innerHTML = list.map(post => {
     const images = post.images || [];
+    const soAnh = post.imageIds ? post.imageIds.length : images.length;
+    const anhDau = images[0] || (post.imageIds && post.imageIds[0] ? thumbDrive(post.imageIds[0]) : '');
     const showCount = Math.min(images.length, 4);
     const countClass = 'count-' + Math.min(showCount, 4);
     const preview = (post.content || '').split('\n')[0].substring(0, 80) || '(Chỉ có ảnh)';
-    const imgInfo = images.length ? `${images.length} ảnh` : '';
+    const imgInfo = soAnh ? `${soAnh} ảnh` : '';
     const metaParts = [formatDate(post.date), imgInfo].filter(Boolean).join(' · ');
 
     // Compact row (always visible)
     const starBtn = `<button class="star-btn${post.starred ? ' on' : ''}" onclick="toggleStar('${post.id}', event)"
       title="${post.starred ? 'Bỏ ghim' : 'Ghim để đăng liên tục'}">${post.starred ? '★' : '☆'}</button>`;
 
-    const thumbHtml = images.length
+    const thumbHtml = anhDau
       ? `<div class="thumb-wrap">
           <div class="compact-thumb">
-            <img src="${images[0]}" alt="" loading="lazy">
-            ${images.length > 1 ? `<span class="img-count-badge">${images.length}</span>` : ''}
+            <img src="${anhDau}" alt="" loading="lazy" referrerpolicy="no-referrer">
+            ${soAnh > 1 ? `<span class="img-count-badge">${soAnh}</span>` : ''}
             ${isLocked(post) ? '<span class="thumb-check">🔒</span>' : ''}
           </div>${starBtn}
         </div>`
@@ -4022,6 +4058,7 @@ function renderPosts() {
       </div>
     </div>`;
   }).join('');
+  _moRong.forEach(id => { const el = c.querySelector(`.post-card[data-id="${id}"]`); if (el) el.classList.add('expanded'); });
 }
 
 // ═══ Draft Recovery ═══
