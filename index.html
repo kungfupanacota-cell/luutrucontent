@@ -1207,6 +1207,7 @@ async function dangNhap() {
     if (!r.ok) { e.hidden = false; e.textContent = r.loi || 'Không đăng nhập được'; return; }
     AUTH.token = r.token; AUTH.me = r.me; AUTH.quota = r.quota;
     localStorage.setItem('cv-token', r.token);
+    try { localStorage.setItem('cv-me', JSON.stringify(r.me)); } catch (e) {}
     SOLO = false; ONLINE = true;
     document.getElementById('loginView').hidden = true;
     document.getElementById('appWrap').hidden = false;
@@ -1222,6 +1223,7 @@ async function dangNhap() {
 function dangXuatCucBo() {
   AUTH = { token: '', me: null, quota: null };
   localStorage.removeItem('cv-token');
+  localStorage.removeItem('cv-me');
   ONLINE = false;
 }
 
@@ -1270,37 +1272,72 @@ async function dongBo(hienTienTrinh) {
   const show = t => { if (bar && hienTienTrinh) { bar.hidden = false; bar.textContent = t; } };
 
   try {
-    show('Đang tải danh sách bài...');
+    show('🔄 Đang cập nhật — anh vẫn dùng app bình thường');
     const r = await api('dongBo', {});
     if (!r.ok) throw new Error(r.loi || 'Lỗi đồng bộ');
 
-    const tong = r.posts.reduce((n, p) => n + p.imageIds.length, 0);
-    let xong = 0;
-    const moi = [];
+    // Bài đã có trong máy với đúng bộ ảnh → dùng lại luôn, không đọc/tải lại ảnh
+    const cuTheoId = {};
+    posts.forEach(p => { if (p.imageIds) cuTheoId[p.id] = p; });
+    const cungAnh = (a, b) => a && b && a.length === b.length && a.every((x, i) => x === b[i]);
 
-    for (const p of r.posts) {
-      const imgs = [];
-      for (const id of p.imageIds) {
-        const d = await layAnhCache(id);
-        if (d) imgs.push(d);
-        xong++;
-        if (xong % 3 === 0) show(`Đang tải ảnh ${xong}/${tong}...`);
-      }
-      moi.push({
-        id: p.id, images: imgs, content: p.content || '',
-        date: p.createdAt, starred: p.starred,
+    let coThayDoi = false;
+    const canTai = [];   // [{post, index, id}]
+    const moi = r.posts.map(p => {
+      const cu = cuTheoId[p.id];
+      const giuAnh = cu && cungAnh(cu.imageIds, p.imageIds) &&
+        (cu.images || []).length === p.imageIds.length;
+      const bai = {
+        id: p.id, images: giuAnh ? cu.images : new Array(p.imageIds.length).fill(null),
+        content: p.content || '', date: p.createdAt, starred: p.starred,
         status: p.status, ownerName: p.ownerName, cuaToi: p.cuaToi,
         imageIds: p.imageIds,
-        // giữ mốc khoá cục bộ nếu bài đã có
-        sharedAt: (posts.find(x => x.id === p.id) || {}).sharedAt
-      });
-    }
+        sharedAt: cu ? cu.sharedAt : undefined     // giữ mốc khoá cục bộ
+      };
+      if (!giuAnh) {
+        coThayDoi = true;
+        p.imageIds.forEach((id, i) => canTai.push({ bai, i, id }));
+      } else if (!cu || cu.content !== bai.content || cu.starred !== bai.starred ||
+                 cu.status !== bai.status || cu.date !== bai.date) {
+        coThayDoi = true;
+      }
+      return bai;
+    });
+    if (Object.keys(cuTheoId).length !== moi.length) coThayDoi = true;
 
     // KHÔNG BAO GIỜ xoá bài chỉ có trong máy (chưa lên máy chủ).
-    // Bài có imageIds = đã ở máy chủ; không có = bài cũ/cục bộ chưa đẩy lên.
     const cucBo = posts.filter(p => !p.imageIds);
-    posts = moi.concat(cucBo);
-    await saveNow();
+    const ganVao = () => {
+      // giữ thao tác anh vừa làm trong lúc đang tải (vừa chia sẻ, vừa gắn sao)
+      const hienTai = {}; posts.forEach(p => { hienTai[p.id] = p; });
+      posts = moi.map(b => {
+        const h = hienTai[b.id];
+        if (h && h.sharedAt && h.sharedAt !== b.sharedAt) { b.sharedAt = h.sharedAt; coThayDoi = true; }
+        return Object.assign({}, b, { images: b.images.filter(Boolean) });
+      }).concat(cucBo);
+    };
+
+    if (canTai.length) {
+      // Hiện danh sách ngay, ảnh về tới đâu hiện tới đó
+      ganVao(); renderPosts();
+      let xong = 0, viTri = 0, lanVe = 0;
+      const tong = canTai.length;
+      show(`🔄 Đang tải ảnh mới 0/${tong} — anh vẫn dùng app bình thường`);
+      const tho = async () => {
+        while (viTri < canTai.length) {
+          const v = canTai[viTri++];
+          try { v.bai.images[v.i] = await layAnhCache(v.id); } catch (e) {}
+          xong++;
+          show(`🔄 Đang tải ảnh mới ${xong}/${tong} — anh vẫn dùng app bình thường`);
+          if (Date.now() - lanVe > 1500) { lanVe = Date.now(); ganVao(); renderPosts(); }
+        }
+      };
+      // tải song song 6 ảnh một lúc thay vì từng ảnh
+      await Promise.all(Array.from({ length: Math.min(6, tong) }, tho));
+    }
+
+    ganVao();
+    if (coThayDoi) await saveNow();     // không có gì mới → không ghi lại cả kho
     renderPosts();
     show('');
     if (bar) bar.hidden = true;
@@ -1335,10 +1372,30 @@ async function khoiDongMang() {
   }
   if (!AUTH.token) { moManHinhDangNhap(); return; }
 
+  // Có thông tin tài khoản lần trước → vào app ngay, kiểm tra tài khoản & tải bài chạy song song
+  let meCu = null;
+  try { meCu = JSON.parse(localStorage.getItem('cv-me') || 'null'); } catch (e) {}
+  let dbSom = null;
+  if (meCu) {
+    AUTH.me = meCu; SOLO = false;
+    dbSom = dongBo(true);
+  }
+
   try {
     const r = await api('toiLaAi', {}, { timeout: 20000 });
     if (!r.ok) { moManHinhDangNhap(r.loi); return; }
     AUTH.me = r.me; AUTH.quota = r.quota; ONLINE = true; SOLO = false;
+    try { localStorage.setItem('cv-me', JSON.stringify(r.me)); } catch (e) {}
+    if (dbSom) {   // đã tải song song rồi, chỉ cập nhật phần tài khoản
+      document.getElementById('loginView').hidden = true;
+      document.getElementById('appWrap').hidden = false;
+      const h = document.getElementById('userChip');
+      if (h) { h.hidden = false; h.innerHTML = `<b>${esc(r.me.hoTen || r.me.username)}</b>` + (laAdmin() ? '<span class="role-tag">ADMIN</span>' : ''); }
+      document.getElementById('adminBtn').hidden = !laAdmin();
+      veHanMuc(); renderPosts();
+      await dbSom;
+      return;
+    }
     document.getElementById('loginView').hidden = true;
     document.getElementById('appWrap').hidden = false;
     await vaoApp();
@@ -1599,7 +1656,7 @@ async function veTabThongKe() {
 }
 
 // ═══ Phiên bản & tự kiểm tra bản mới ═══
-const APP_VERSION = '2026.12.04-31';
+const APP_VERSION = '2026.12.04-32';
 
 async function checkUpdate(manual) {
   try {
@@ -4007,11 +4064,12 @@ document.getElementById('phraseModal').addEventListener('click', function(e) { i
   await load();
   await loadCatalog();
   // Chuyển bài đăng kiểu cũ (1 ảnh) sang kiểu nhiều ảnh
+  let canLuu = false;
   posts.forEach(p => {
-    if (p.image && !p.images) { p.images = [p.image]; delete p.image; }
-    if (!p.images) p.images = [];
+    if (p.image && !p.images) { p.images = [p.image]; delete p.image; canLuu = true; }
+    if (!p.images) { p.images = []; canLuu = true; }
   });
-  await saveNow();
+  if (canLuu) await saveNow();   // chỉ ghi khi thật sự có chuyển đổi
   renderPosts();
   renderVars();
   scanPhrases(true);  // true = không hiện thông báo khi mới mở app
